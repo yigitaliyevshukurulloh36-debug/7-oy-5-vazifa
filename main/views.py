@@ -3,6 +3,7 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from .models import Category, Ad, Comment, AdMark
 from  .forms import CategoryForm, AdForm, CommentForm
+from django.db.models import Count
 
 
 # Assalomu alekum ustoz har xil yo'llarini sinab ko'dim men o'ylagan tizimlarda har bir kitob uchun sorov borar ekan,
@@ -51,7 +52,9 @@ def category_filter(request, pk:int):
 
 def ad_detail(request, pk: int):
     ad = get_object_or_404(Ad, pk=pk)
-    comments = ad.ad_comments.all()
+
+    # annotate haqida tushunchaga ega bo'ldim judaa mukammal bo'lmasa ham lekin yaxshi tushuncha berdi !
+    comments = ad.ad_comments.annotate(likes_count=Count('likes')).order_by('-likes_count', '-created_at')
     comment_count = comments.count()
     context = {
         'ad': ad,
